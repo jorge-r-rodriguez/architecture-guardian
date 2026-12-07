@@ -1,0 +1,11 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./apps/storefront/tsconfig.app.json" },
+    { "path": "./apps/backoffice/tsconfig.app.json" },
+    { "path": "./libs/orders/domain/tsconfig.lib.json" },
+    { "path": "./libs/orders/application/tsconfig.lib.json" },
+    { "path": "./libs/orders/infrastructure/tsconfig.lib.json" },
+    { "path": "./libs/shared/ui/tsconfig.lib.json" }
+  ]
+}

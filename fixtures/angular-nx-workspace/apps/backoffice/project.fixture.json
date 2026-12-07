@@ -1,0 +1,6 @@
+{
+  "name": "backoffice",
+  "projectType": "application",
+  "sourceRoot": "apps/backoffice/src",
+  "tags": ["type:app"]
+}

@@ -4,7 +4,7 @@ Architecture Guardian is an open-source project for checking whether software ch
 
 ## Status
 
-The analyzer and Node.js CLI scan TypeScript projects, resolve static imports and reexports, and report forbidden file dependencies under `ARCH-001` and circular dependency groups under `ARCH-002`. Automated tests cover supported import forms, incomplete runs, the target repository boundary and cycle evidence. Broader Angular/Nx fixture coverage remains part of the 0.1.0 plan.
+The analyzer and Node.js CLI scan TypeScript projects, resolve static imports and reexports, and report forbidden file dependencies under `ARCH-001` and circular dependency groups under `ARCH-002`. Automated tests cover those rules in a representative Angular/Nx layout, including partial scans and preservation of the target files. See the [fixture and its compatibility limits](ANGULAR_NX.md).
 
 ## MVP 0.1.0
 

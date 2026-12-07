@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "outDir": "./dist/regressions" },
+  "include": ["libs/orders/**/regressions/**/*.ts"],
+  "references": [{ "path": "./tsconfig.json" }]
+}

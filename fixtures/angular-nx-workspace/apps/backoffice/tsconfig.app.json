@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "outDir": "../../dist/apps/backoffice" },
+  "include": ["src/**/*.ts"],
+  "references": [
+    { "path": "../../libs/orders/infrastructure/tsconfig.lib.json" },
+    { "path": "../../libs/shared/ui/tsconfig.lib.json" }
+  ]
+}

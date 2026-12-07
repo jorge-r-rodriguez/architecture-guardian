@@ -1,0 +1,6 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": { "outDir": "../../../dist/libs/orders/application" },
+  "include": ["src/**/*.ts"],
+  "references": [{ "path": "../domain/tsconfig.lib.json" }]
+}

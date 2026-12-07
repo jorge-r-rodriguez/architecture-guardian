@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "composite": true,
+    "strict": true,
+    "experimentalDecorators": true,
+    "target": "ES2022",
+    "module": "NodeNext",
+    "paths": {
+      "@fixture/orders-domain": ["./libs/orders/domain/src/index.ts"],
+      "@fixture/orders-application": ["./libs/orders/application/src/index.ts"],
+      "@fixture/orders-infrastructure": [
+        "./libs/orders/infrastructure/src/index.ts"
+      ],
+      "@fixture/shared-ui": ["./libs/shared/ui/src/index.ts"],
+      "@fixture/orders-domain/regression": [
+        "./libs/orders/domain/regressions/legacy-order.ts"
+      ],
+      "@fixture/orders-infrastructure/regression": [
+        "./libs/orders/infrastructure/regressions/index.ts"
+      ]
+    }
+  }
+}

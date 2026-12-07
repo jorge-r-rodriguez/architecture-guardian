@@ -1,0 +1,6 @@
+{
+  "name": "orders-application",
+  "projectType": "library",
+  "sourceRoot": "libs/orders/application/src",
+  "tags": ["scope:orders", "type:application"]
+}

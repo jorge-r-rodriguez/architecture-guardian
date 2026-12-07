@@ -1,0 +1,9 @@
+{
+  "name": "@angular/core",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts"
+    }
+  }
+}

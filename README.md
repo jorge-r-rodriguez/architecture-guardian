@@ -1,6 +1,6 @@
 # Architecture Guardian
 
-Architecture Guardian checks whether local TypeScript repositories follow a team's architecture rules. It reports forbidden file dependencies and circular dependency groups with source evidence. Representative Angular/Nx compatibility fixtures are planned for 0.1.0.
+Architecture Guardian checks whether local TypeScript repositories follow a team's architecture rules. It reports forbidden file dependencies and circular dependency groups with source evidence. The Angular/Nx fixture exercises those rules across apps and libraries with project references.
 
 ## Build and run the CLI
 
@@ -44,6 +44,7 @@ See the [policy reference](docs/POLICIES.md) for rule configuration and the [ana
 
 - [Product scope](docs/PRODUCT.md)
 - [Architecture and repository safety](docs/ARCHITECTURE.md)
+- [Angular/Nx fixture and compatibility limits](docs/ANGULAR_NX.md)
 - [Policy configuration](docs/POLICIES.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Related tools](docs/COMPETITORS.md)

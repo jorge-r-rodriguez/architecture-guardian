@@ -1,6 +1,6 @@
 # Roadmap
 
-The product foundation, first executable audit and circular dependency rule are implemented. The remaining milestones lead to 0.1.0.
+The product foundation, first executable audit and circular dependency rule are implemented. The [Angular/Nx fixture](ANGULAR_NX.md) now validates the representative workspace layout and documents the compatibility limits for 0.1.0.
 
 | Milestone              | Depends on             | Completion criteria                                                                                                                                                            |
 | ---------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

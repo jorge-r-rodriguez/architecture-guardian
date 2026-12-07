@@ -1,0 +1,6 @@
+{
+  "name": "orders-domain",
+  "projectType": "library",
+  "sourceRoot": "libs/orders/domain/src",
+  "tags": ["scope:orders", "type:domain"]
+}

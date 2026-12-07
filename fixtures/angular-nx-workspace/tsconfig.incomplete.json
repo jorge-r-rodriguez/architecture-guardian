@@ -1,0 +1,7 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.regressions.json" },
+    { "path": "./libs/orders/missing/tsconfig.lib.json" }
+  ]
+}

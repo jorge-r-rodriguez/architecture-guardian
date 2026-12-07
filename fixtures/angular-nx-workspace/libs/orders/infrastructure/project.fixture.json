@@ -1,0 +1,6 @@
+{
+  "name": "orders-infrastructure",
+  "projectType": "library",
+  "sourceRoot": "libs/orders/infrastructure/src",
+  "tags": ["scope:orders", "type:infrastructure"]
+}

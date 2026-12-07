@@ -14,6 +14,7 @@ import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { prepareAngularNxFixture } from '../../../fixtures/angular-nx-workspace/prepare.mjs';
 
 const bin = fileURLToPath(new URL('../dist/bin.js', import.meta.url));
 const fixture = (name) =>
@@ -333,5 +334,204 @@ test('CLI retains cycle findings when blocking diagnostics require exit 2', () =
   assert.equal(result.report.status, 'incomplete');
   assert.deepEqual(result.report.findings, json(project).report.findings);
   assert.equal(result.report.diagnostics[0].code, 'UNRESOLVED_IMPORT');
+  assert.deepEqual(snapshot(project), before);
+});
+
+test('CLI validates an Angular/Nx workspace in text and JSON without changing its files', (t) => {
+  const project = prepareAngularNxFixture();
+  t.after(() => rmSync(project, { recursive: true, force: true }));
+  const projectNames = readdirSync(project, {
+    recursive: true,
+    withFileTypes: true,
+  })
+    .filter((entry) => entry.isFile() && entry.name === 'project.json')
+    .map(
+      (entry) =>
+        JSON.parse(readFileSync(join(entry.parentPath, entry.name), 'utf8'))
+          .name,
+    )
+    .sort();
+  assert.deepEqual(projectNames, [
+    'backoffice',
+    'orders-application',
+    'orders-domain',
+    'orders-infrastructure',
+    'shared-ui',
+    'storefront',
+  ]);
+  const before = snapshot(project);
+  const clean = json(project);
+  assert.equal(clean.status, 0);
+  assert.deepEqual(clean.report, {
+    schemaVersion: 1,
+    status: 'complete',
+    findings: [],
+    diagnostics: [],
+  });
+  const cleanText = cli(project);
+  assert.equal(cleanText.status, 0);
+  assert.equal(cleanText.stdout, 'Analysis complete. 0 blocking finding(s).\n');
+  assert.equal(cleanText.stderr, '');
+
+  const regressions = ['--tsconfig', 'tsconfig.regressions.json'];
+  const rejected = json(project, ...regressions);
+  assert.equal(rejected.status, 1);
+  assert.equal(rejected.report.status, 'complete');
+  assert.deepEqual(rejected.report.diagnostics, []);
+  const forbidden = rejected.report.findings.filter(
+    ({ ruleId }) => ruleId === 'ARCH-001',
+  );
+  assert.deepEqual(
+    forbidden.map(({ kind, source, target, specifier }) => [
+      kind,
+      source.file,
+      target,
+      specifier,
+    ]),
+    [
+      [
+        'type',
+        'libs/orders/domain/regressions/legacy-order.ts',
+        'libs/orders/infrastructure/regressions/index.ts',
+        '@fixture/orders-infrastructure/regression',
+      ],
+      [
+        'value',
+        'libs/orders/domain/regressions/legacy-store.ts',
+        'libs/orders/infrastructure/src/index.ts',
+        '@fixture/orders-infrastructure',
+      ],
+    ],
+  );
+  const cycles = rejected.report.findings.filter(
+    ({ ruleId }) => ruleId === 'ARCH-002',
+  );
+  assert.deepEqual(
+    cycles.map(({ cycle }) => [
+      cycle[0].source.file,
+      ...cycle.map(({ target }) => target),
+    ]),
+    [
+      [
+        'libs/orders/application/regressions/direct-a.ts',
+        'libs/orders/application/regressions/direct-b.ts',
+        'libs/orders/application/regressions/direct-a.ts',
+      ],
+      [
+        'libs/orders/application/regressions/indirect-a.ts',
+        'libs/orders/application/regressions/indirect-b.ts',
+        'libs/orders/application/regressions/indirect-c.ts',
+        'libs/orders/application/regressions/indirect-a.ts',
+      ],
+      [
+        'libs/orders/domain/regressions/legacy-order.ts',
+        'libs/orders/infrastructure/regressions/index.ts',
+        'libs/orders/infrastructure/regressions/storage-record.ts',
+        'libs/orders/domain/regressions/legacy-order.ts',
+      ],
+    ],
+  );
+  assert.deepEqual(
+    cycles.map(({ cycle }) => cycle.map(({ kind }) => kind)),
+    [
+      ['value', 'value'],
+      ['value', 'value', 'value'],
+      ['type', 'type', 'type'],
+    ],
+  );
+  for (const { source } of [
+    ...forbidden,
+    ...cycles.flatMap(({ cycle }) => cycle),
+  ]) {
+    assert.equal(source.line, 1);
+    assert.ok(source.column > 1);
+    assert.doesNotMatch(source.file, /\\/u);
+  }
+  assert.equal(json(project, ...regressions).stdout, rejected.stdout);
+  const text = cli(project, ...regressions);
+  assert.equal(text.status, 1);
+  assert.equal(text.stderr, '');
+  assert.match(text.stdout, /legacy-order\.ts:1:36 ARCH-001 type dependency/u);
+  assert.match(text.stdout, /^ARCH-002 \[blocking\]/mu);
+  assert.match(text.stdout, /Analysis complete\. 5 blocking finding\(s\)/u);
+
+  const incomplete = ['--tsconfig', 'tsconfig.incomplete.json'];
+  const partial = json(project, ...incomplete);
+  assert.equal(partial.status, 2);
+  assert.equal(partial.report.status, 'incomplete');
+  assert.deepEqual(partial.report.findings, rejected.report.findings);
+  assert.deepEqual(
+    partial.report.diagnostics.map(({ code, source }) => [code, source.file]),
+    [['CONFIG_BLOCKED', 'libs/orders/missing/tsconfig.lib.json']],
+  );
+  const partialText = cli(project, ...incomplete);
+  assert.equal(partialText.status, 2);
+  assert.match(partialText.stderr, /CONFIG_BLOCKED/u);
+  assert.match(
+    partialText.stdout,
+    /Analysis incomplete\. 5 blocking finding\(s\)/u,
+  );
+  assert.deepEqual(snapshot(project), before);
+});
+
+test('CLI reports missing Angular/Nx externals and ambiguous project ownership as incomplete', (t) => {
+  const withoutExternals = prepareAngularNxFixture({ includeExternals: false });
+  t.after(() => rmSync(withoutExternals, { recursive: true, force: true }));
+  const before = snapshot(withoutExternals);
+  const missing = json(withoutExternals);
+  assert.equal(missing.status, 2);
+  assert.equal(missing.report.status, 'incomplete');
+  assert.deepEqual(missing.report.findings, []);
+  assert.ok(
+    missing.report.diagnostics.every(
+      ({ code }) => code === 'UNRESOLVED_IMPORT',
+    ),
+  );
+  assert.deepEqual(
+    [
+      ...new Set(missing.report.diagnostics.map(({ specifier }) => specifier)),
+    ].sort(),
+    ['@angular/core', '@angular/platform-browser', 'rxjs'],
+  );
+  assert.deepEqual(snapshot(withoutExternals), before);
+
+  const overlapping = prepareAngularNxFixture();
+  t.after(() => rmSync(overlapping, { recursive: true, force: true }));
+  writeFileSync(
+    join(overlapping, 'tsconfig.overlap.json'),
+    JSON.stringify({
+      extends: './tsconfig.base.json',
+      files: ['libs/orders/domain/src/index.ts'],
+      references: [{ path: './tsconfig.json' }],
+    }),
+  );
+  const original = snapshot(overlapping);
+  const result = json(overlapping, '--tsconfig', 'tsconfig.overlap.json');
+  assert.equal(result.status, 2);
+  assert.deepEqual(
+    result.report.diagnostics.map(({ code, source }) => [code, source.file]),
+    [['AMBIGUOUS_PROJECT', 'libs/orders/domain/src/index.ts']],
+  );
+  assert.deepEqual(snapshot(overlapping), original);
+});
+
+test('CLI reports unresolved linked Angular/Nx packages even when their target is inside the fixture', (t) => {
+  const project = prepareAngularNxFixture({ includeExternals: false });
+  t.after(() => rmSync(project, { recursive: true, force: true }));
+  symlinkSync(
+    join(project, 'external-stubs'),
+    join(project, 'node_modules'),
+    process.platform === 'win32' ? 'junction' : 'dir',
+  );
+  const before = snapshot(project);
+  const result = json(project);
+  assert.equal(result.status, 2);
+  assert.deepEqual(result.report.findings, []);
+  assert.ok(
+    result.report.diagnostics.some(
+      ({ code, specifier }) =>
+        code === 'RESOLUTION_BLOCKED' && specifier === '@angular/core',
+    ),
+  );
   assert.deepEqual(snapshot(project), before);
 });

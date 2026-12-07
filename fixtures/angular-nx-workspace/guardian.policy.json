@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "ARCH-001",
+      "from": "libs/orders/domain/**",
+      "to": "libs/orders/infrastructure/**"
+    },
+    { "id": "ARCH-001", "from": "**", "to": "node_modules/**" },
+    { "id": "ARCH-002" }
+  ]
+}

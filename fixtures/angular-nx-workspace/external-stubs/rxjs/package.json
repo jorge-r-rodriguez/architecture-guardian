@@ -1,0 +1,9 @@
+{
+  "name": "rxjs",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts"
+    }
+  }
+}

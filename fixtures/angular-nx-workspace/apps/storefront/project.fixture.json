@@ -1,0 +1,6 @@
+{
+  "name": "storefront",
+  "projectType": "application",
+  "sourceRoot": "apps/storefront/src",
+  "tags": ["type:app"]
+}

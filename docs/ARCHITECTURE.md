@@ -49,3 +49,5 @@ The analyzer also cannot reliably infer dependencies hidden behind aliased or co
 ## Verification
 
 Nx infers build and typecheck from the package TypeScript configurations. Its test targets use Node's built-in runner against emitted JavaScript. The `boundaries` target checks source imports with a TypeScript AST and enforces the table above. The [MVP analysis contract](adr/0001-mvp-analysis-contract.md) describes the scanner's observable behavior.
+
+The [Angular/Nx fixture](ANGULAR_NX.md) validates inherited aliases, cross-project evidence and external-package classification using the existing TypeScript adapter. Its preparation script materializes the Nx project manifests in a temporary workspace.
