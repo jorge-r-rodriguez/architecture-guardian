@@ -8,6 +8,48 @@ out-tsc
 # dependencies
 node_modules
 
+# Local environment and dependency credentials
+.env
+.env.*
+*.env
+*.env.*
+!.env.example
+!*.env.example
+.envrc
+.envrc.local
+.npmrc
+.netrc
+.git-credentials
+
+# Local credentials, private keys, and certificate bundles
+.secrets/
+secrets/
+secrets.local/
+credentials/
+.credentials
+credentials.json
+credentials.*.json
+service-account*.json
+secrets.json
+secrets.*.json
+*.key
+*.pem
+*.pfx
+*.p12
+*.ppk
+*.jks
+*.keystore
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+
+# Local tool configuration that may contain tokens
+*.local.json
+*.local.toml
+*.local.yaml
+*.local.yml
+
 # IDEs and editors
 /.idea
 .project

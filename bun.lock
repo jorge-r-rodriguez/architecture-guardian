@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "@ai-software-factory/source",
+      "name": "@architecture-guardian/source",
       "devDependencies": {
         "@nx/js": "24.1.0",
         "@swc-node/register": "1.11.1",

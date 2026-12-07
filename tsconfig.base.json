@@ -16,7 +16,7 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "es2022",
-    "customConditions": ["@ai-software-factory/source"],
+    "customConditions": ["@architecture-guardian/source"],
     "noUncheckedSideEffectImports": false,
     "types": ["node"]
   }
