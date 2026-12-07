@@ -227,3 +227,111 @@ test('CLI follows supported type queries and resolves case according to the file
     'src/infrastructure/storage.ts',
   );
 });
+
+test('CLI reports closed routes from aliases and reexports with blocking evidence', () => {
+  const project = fixture('circular-project');
+  const before = snapshot(project);
+  const result = json(project);
+  assert.equal(result.status, 1);
+  assert.equal(result.report.schemaVersion, 1);
+  assert.equal(result.report.status, 'complete');
+  const [mixed, self] = result.report.findings;
+  assert.equal(result.report.findings.length, 2);
+  assert.equal(mixed.ruleId, 'ARCH-002');
+  assert.equal(mixed.severity, 'blocking');
+  assert.deepEqual(mixed.files, [
+    'src/alpha.ts',
+    'src/beta.ts',
+    'src/gamma.ts',
+  ]);
+  assert.deepEqual(
+    mixed.cycle.map(({ source, target, kind, specifier }) => [
+      source.file,
+      source.line,
+      source.column,
+      target,
+      kind,
+      specifier,
+    ]),
+    [
+      ['src/alpha.ts', 1, 33, 'src/beta.ts', 'type', '@fixture/beta.js'],
+      ['src/beta.ts', 1, 31, 'src/gamma.ts', 'value', './gamma.js'],
+      ['src/gamma.ts', 1, 28, 'src/alpha.ts', 'type', './alpha.js'],
+    ],
+  );
+  assert.deepEqual(self.files, ['src/self.ts']);
+  assert.equal(self.cycle[0].target, 'src/self.ts');
+  assert.equal(json(project).stdout, result.stdout);
+  const text = cli(project);
+  assert.equal(text.status, 1);
+  assert.match(
+    text.stdout,
+    /ARCH-002 \[blocking\] Circular dependency among 3 file\(s\)/u,
+  );
+  assert.match(
+    text.stdout,
+    /src\/beta\.ts:1:31 value dependency -> src\/gamma\.ts/u,
+  );
+  assert.deepEqual(snapshot(project), before);
+});
+
+test('CLI supports opt-in, disabled and filtered cycle checks alongside legacy ARCH-001', (t) => {
+  const { project } = copyFixture(t, 'circular-project');
+  const policyPath = join(project, 'custom.policy.json');
+  const forbidden = { id: 'ARCH-001', from: 'src/alpha.ts', to: 'src/beta.ts' };
+  const scanWith = (...rules) => {
+    writeFileSync(policyPath, JSON.stringify({ version: 1, rules }));
+    return json(project, '--policy', 'custom.policy.json');
+  };
+  const legacy = scanWith(forbidden);
+  assert.equal(legacy.status, 1);
+  assert.deepEqual(
+    legacy.report.findings.map(({ ruleId }) => ruleId),
+    ['ARCH-001', 'ARCH-001'],
+  );
+  assert.deepEqual(Object.keys(legacy.report.findings[0]).sort(), [
+    'kind',
+    'message',
+    'ruleId',
+    'source',
+    'specifier',
+    'target',
+  ]);
+  const both = scanWith({ id: 'ARCH-002' }, forbidden);
+  assert.equal(both.status, 1);
+  assert.deepEqual(
+    both.report.findings.map(({ ruleId }) => ruleId),
+    ['ARCH-001', 'ARCH-001', 'ARCH-002', 'ARCH-002'],
+  );
+  assert.deepEqual(
+    both.report.findings.filter(({ ruleId }) => ruleId === 'ARCH-001'),
+    legacy.report.findings,
+  );
+
+  const disabled = scanWith({ id: 'ARCH-002', enabled: false });
+  assert.equal(disabled.status, 0);
+  assert.deepEqual(disabled.report.findings, []);
+  const value = json(project, '--policy', 'value.policy.json');
+  assert.equal(value.status, 0);
+  assert.deepEqual(value.report.findings, []);
+  const type = scanWith({ id: 'ARCH-002', dependencyKind: 'type' });
+  assert.equal(type.status, 1);
+  assert.deepEqual(
+    type.report.findings.map(({ files }) => files),
+    [['src/self.ts']],
+  );
+  const invalid = scanWith({ id: 'ARCH-002', dependencyKind: 'both' });
+  assert.equal(invalid.status, 2);
+  assert.equal(invalid.report.diagnostics[0].code, 'INVALID_POLICY');
+});
+
+test('CLI retains cycle findings when blocking diagnostics require exit 2', () => {
+  const project = fixture('circular-project');
+  const before = snapshot(project);
+  const result = json(project, '--tsconfig', 'tsconfig.incomplete.json');
+  assert.equal(result.status, 2);
+  assert.equal(result.report.status, 'incomplete');
+  assert.deepEqual(result.report.findings, json(project).report.findings);
+  assert.equal(result.report.diagnostics[0].code, 'UNRESOLVED_IMPORT');
+  assert.deepEqual(snapshot(project), before);
+});

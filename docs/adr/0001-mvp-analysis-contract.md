@@ -1,6 +1,6 @@
 # ADR 0001 · MVP analysis contract
 
-Status — Accepted for 0.1.0. Stage 2.1 implements the first executable audit and `ARCH-001`. Cycle detection is planned.
+Status — Accepted for 0.1.0. Stage 2.1 implements `ARCH-001`. [ADR 0002](0002-circular-dependency-detection.md) extends the contract with `ARCH-002` in Stage 2.2.
 
 ## Context
 
@@ -22,9 +22,9 @@ Dynamic imports, direct CommonJS `require` calls, `require.resolve`, external Ty
 
 ### Policy evaluation
 
-Validate the JSON policy configuration before evaluation. Version `1` accepts a non-empty `rules` array. Every item has `id` equal to `ARCH-001` and two forward-slash relative patterns, `from` and `to`. Each pattern is case-sensitive and matches the entire path. Literal segments match themselves, `*` matches one segment, and `**` matches zero or more segments. Absolute patterns, dot and parent segments, and partial-segment wildcards are invalid.
+Validate the JSON policy configuration before evaluation. Version `1` accepts a non-empty `rules` array containing `ARCH-001` restrictions, an optional `ARCH-002` entry, or both. The [policy reference](../POLICIES.md) defines each rule's fields and pattern syntax.
 
-A matching internal type or value dependency produces a blocking `ARCH-001` finding. Overlapping restrictions produce a single finding per edge and dependency kind. Cycle detection remains part of the 0.1.0 contract and will report a reproducible chain with evidence for each edge.
+A matching internal type or value dependency produces a blocking `ARCH-001` finding. Overlapping restrictions produce a single finding per edge and dependency kind. An enabled `ARCH-002` rule reports cyclic components with a reproducible closed route and evidence for each edge.
 
 ### Evidence and output
 

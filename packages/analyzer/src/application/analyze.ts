@@ -1,28 +1,18 @@
+import { evaluateCircularDependencies } from '../domain/circular-dependencies.js';
 import { evaluateForbiddenDependencies } from '../domain/forbidden-dependencies.js';
 import type {
   AnalysisResult,
   DependencyGraph,
   Diagnostic,
-  Evidence,
   Policy,
+  Violation,
 } from '../domain/model.js';
+import { compareEvidence, compareText } from '../domain/ordering.js';
 
 export type ReadDependencies = (configPath: string) => Readonly<{
   graph: DependencyGraph;
   diagnostics: readonly Diagnostic[];
 }>;
-
-export function compareText(a: string, b: string): number {
-  return a < b ? -1 : a > b ? 1 : 0;
-}
-
-export function compareEvidence(a?: Evidence, b?: Evidence): number {
-  return (
-    compareText(a?.file ?? '', b?.file ?? '') ||
-    (a?.line ?? 0) - (b?.line ?? 0) ||
-    (a?.column ?? 0) - (b?.column ?? 0)
-  );
-}
 
 export function analyzeRepository(
   readDependencies: ReadDependencies,
@@ -30,7 +20,19 @@ export function analyzeRepository(
   policies: readonly Policy[],
 ): AnalysisResult {
   const { graph, diagnostics } = readDependencies(configPath);
-  const findings = evaluateForbiddenDependencies(graph, policies);
+  const forbidden = policies.filter((policy) => policy.id === 'ARCH-001');
+  const circular = policies.find((policy) => policy.id === 'ARCH-002');
+  const findings: Violation[] = forbidden.length
+    ? evaluateForbiddenDependencies(graph, forbidden)
+    : [];
+  if (circular?.enabled) {
+    for (const finding of evaluateCircularDependencies(
+      graph,
+      circular.dependencyKind,
+    )) {
+      findings.push(finding);
+    }
+  }
   return {
     status: diagnostics.some(({ blocking }) => blocking)
       ? 'incomplete'

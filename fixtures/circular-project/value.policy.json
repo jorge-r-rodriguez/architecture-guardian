@@ -1,0 +1,4 @@
+{
+  "version": 1,
+  "rules": [{ "id": "ARCH-002", "dependencyKind": "value" }]
+}

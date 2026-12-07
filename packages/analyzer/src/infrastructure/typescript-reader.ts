@@ -1,17 +1,14 @@
 import { isBuiltin } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import ts from 'typescript';
-import {
-  compareEvidence,
-  compareText,
-  type ReadDependencies,
-} from '../application/analyze.js';
+import type { ReadDependencies } from '../application/analyze.js';
 import type {
   Dependency,
   DependencyKind,
   Diagnostic,
   Evidence,
 } from '../domain/model.js';
+import { compareEvidence, compareText } from '../domain/ordering.js';
 import { Repository } from './repository.js';
 
 type DirectoryEntries = { files: string[]; directories: string[] };

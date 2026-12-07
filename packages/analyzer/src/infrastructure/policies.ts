@@ -35,7 +35,29 @@ export function parsePolicies(text: string): readonly Policy[] {
       'The policy file must contain version 1 and a non-empty rules array.',
     );
   }
-  return document.rules.map((rule: unknown, index: number) => {
+  let circularConfigured = false;
+  return document.rules.map((rule: unknown, index: number): Policy => {
+    if (isRecord(rule) && rule.id === 'ARCH-002') {
+      if (circularConfigured)
+        throw new Error('ARCH-002 can be configured only once.');
+      circularConfigured = true;
+      const { enabled = true, dependencyKind = 'all' } = rule;
+      if (
+        typeof enabled !== 'boolean' ||
+        (dependencyKind !== 'all' &&
+          dependencyKind !== 'value' &&
+          dependencyKind !== 'type') ||
+        Object.keys(rule).some(
+          (key) =>
+            key !== 'id' && key !== 'enabled' && key !== 'dependencyKind',
+        )
+      ) {
+        throw new Error(
+          `Rule ${index + 1} must use a boolean enabled and dependencyKind all, value, or type when specified.`,
+        );
+      }
+      return { id: rule.id, enabled, dependencyKind };
+    }
     if (
       !isRecord(rule) ||
       rule.id !== 'ARCH-001' ||

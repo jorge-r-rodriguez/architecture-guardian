@@ -18,16 +18,40 @@ export type DependencyGraph = Readonly<{
   dependencies: readonly Dependency[];
 }>;
 
-export type Policy = Readonly<{ id: 'ARCH-001'; from: string; to: string }>;
+export type ForbiddenDependencyPolicy = Readonly<{
+  id: 'ARCH-001';
+  from: string;
+  to: string;
+}>;
+export type CircularDependencyPolicy = Readonly<{
+  id: 'ARCH-002';
+  enabled: boolean;
+  dependencyKind: 'all' | DependencyKind;
+}>;
+export type Policy = ForbiddenDependencyPolicy | CircularDependencyPolicy;
 
-export type Violation = Readonly<{
-  ruleId: Policy['id'];
-  message: string;
+export type DependencyEvidence = Readonly<{
   source: Evidence;
   target: string;
   specifier: string;
   kind: DependencyKind;
 }>;
+
+export type ForbiddenDependencyViolation = DependencyEvidence &
+  Readonly<{
+    ruleId: 'ARCH-001';
+    message: string;
+  }>;
+export type CircularDependencyViolation = DependencyEvidence &
+  Readonly<{
+    ruleId: 'ARCH-002';
+    message: string;
+    severity: 'blocking';
+    files: readonly string[];
+    cycle: readonly DependencyEvidence[];
+  }>;
+export type Violation =
+  ForbiddenDependencyViolation | CircularDependencyViolation;
 
 export type Diagnostic = Readonly<{
   code: string;

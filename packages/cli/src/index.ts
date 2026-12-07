@@ -40,7 +40,21 @@ function respond(report: Report, json: boolean): number {
       ) + '\n',
     );
   } else {
-    for (const { ruleId, source, target, kind } of report.findings) {
+    for (const violation of report.findings) {
+      const { ruleId, source, target, kind } = violation;
+      if (ruleId === 'ARCH-002') {
+        const files = violation.files.map(displayPath).join(', ');
+        process.stdout.write(
+          `${ruleId} [${violation.severity}] ${violation.message}\n  Component: ${files}\n`,
+        );
+        for (const edge of violation.cycle) {
+          const { file, line, column } = edge.source;
+          process.stdout.write(
+            `  ${displayPath(file)}:${line}:${column} ${edge.kind} dependency -> ${displayPath(edge.target)}\n`,
+          );
+        }
+        continue;
+      }
       process.stdout.write(
         `${displayPath(source.file)}:${source.line}:${source.column} ${ruleId} ${kind} dependency -> ${displayPath(target)}\n`,
       );

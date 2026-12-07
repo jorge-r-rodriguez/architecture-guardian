@@ -1,6 +1,6 @@
 # Architecture Guardian
 
-Architecture Guardian checks whether local TypeScript repositories follow a team's architecture rules. The first implementation reports forbidden file dependencies with their source locations. Cycle detection and representative Angular/Nx compatibility fixtures are planned for 0.1.0.
+Architecture Guardian checks whether local TypeScript repositories follow a team's architecture rules. It reports forbidden file dependencies and circular dependency groups with source evidence. Representative Angular/Nx compatibility fixtures are planned for 0.1.0.
 
 ## Build and run the CLI
 
@@ -32,15 +32,23 @@ The policy file uses JSON version 1. `ARCH-001` checks both type and value depen
 }
 ```
 
-See the [analysis contract](docs/adr/0001-mvp-analysis-contract.md) for path pattern semantics, supported import forms, and incomplete scans.
+Add `{ "id": "ARCH-002" }` to `rules` to detect circular dependencies. The cycle fixture exits with code `1` and reports a multi-file cycle and a self-cycle.
+
+```sh
+node packages/cli/dist/bin.js scan --path fixtures/circular-project --format json
+```
+
+See the [policy reference](docs/POLICIES.md) for rule configuration and the [analysis contract](docs/adr/0001-mvp-analysis-contract.md) for supported imports and incomplete scans.
 
 ## Documentation
 
 - [Product scope](docs/PRODUCT.md)
 - [Architecture and repository safety](docs/ARCHITECTURE.md)
+- [Policy configuration](docs/POLICIES.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Related tools](docs/COMPETITORS.md)
 - [MVP analysis contract](docs/adr/0001-mvp-analysis-contract.md)
+- [Circular dependency decision](docs/adr/0002-circular-dependency-detection.md)
 - [Contributor and agent instructions](AGENTS.md)
 
 ## License

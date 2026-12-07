@@ -1,4 +1,8 @@
-import type { DependencyGraph, Policy, Violation } from './model.js';
+import type {
+  DependencyGraph,
+  ForbiddenDependencyPolicy,
+  ForbiddenDependencyViolation,
+} from './model.js';
 
 // Each glob segment consumes exactly one path segment, except ** which can
 // consume zero or more. Keep only the reachable positions after each step.
@@ -32,9 +36,9 @@ function matches(pattern: string, file: string): boolean {
 
 export function evaluateForbiddenDependencies(
   graph: DependencyGraph,
-  policies: readonly Policy[],
-): Violation[] {
-  const findings: Violation[] = [];
+  policies: readonly ForbiddenDependencyPolicy[],
+): ForbiddenDependencyViolation[] {
+  const findings: ForbiddenDependencyViolation[] = [];
   for (const { source, target, kind, specifier } of graph.dependencies) {
     if (target.kind !== 'internal') continue;
     if (
