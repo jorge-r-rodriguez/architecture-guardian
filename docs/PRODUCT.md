@@ -4,7 +4,7 @@ Architecture Guardian is an open-source project for checking whether software ch
 
 ## Status
 
-The workspace and product foundation exist. The analyzer, CLI, and product tests are planned for 0.1.0.
+The analyzer and Node.js CLI can scan TypeScript projects, resolve static imports and reexports, and report forbidden file dependencies under `ARCH-001`. Automated tests cover the supported forms, incomplete runs, and the target repository boundary. Cycle detection and broader Angular/Nx fixture coverage remain part of the 0.1.0 plan.
 
 ## MVP 0.1.0
 

@@ -28,3 +28,9 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run nx show projects --json
       - run: bun run nx sync:check
+      - run: bun run nx run-many -t typecheck build test boundaries
+      - name: Check first-party formatting
+        shell: bash
+        run: |
+          files=$(git ls-files -- packages fixtures tools docs README.md AGENTS.md package.json tsconfig.json tsconfig.base.json nx.json .github/workflows/ci.yml | paste -sd, -)
+          bun run nx format:check --files "$files"

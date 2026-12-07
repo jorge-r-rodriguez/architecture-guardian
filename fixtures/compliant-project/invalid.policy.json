@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "rules": [
+    { "id": "ARCH-001", "from": "../domain/**", "to": "src/infrastructure/**" }
+  ]
+}

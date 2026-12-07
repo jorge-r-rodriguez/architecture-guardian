@@ -1,0 +1,37 @@
+{
+  "name": "@architecture-guardian/analyzer",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "@architecture-guardian/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "nx": {
+    "targets": {
+      "test": {
+        "command": "node --test test/*.test.mjs",
+        "options": {
+          "cwd": "packages/analyzer"
+        },
+        "dependsOn": [
+          "build"
+        ]
+      },
+      "boundaries": {
+        "command": "node --test tools/architecture.test.mjs"
+      }
+    }
+  },
+  "dependencies": {
+    "typescript": "6.0.3"
+  }
+}

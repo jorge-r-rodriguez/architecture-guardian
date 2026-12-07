@@ -1,6 +1,6 @@
 # Architecture
 
-The current repository is an Nx Minimal workspace managed with Bun. It uses Node.js 22, TypeScript Project References, and the `packages/*` workspace layout. The package design below is approved for the MVP and awaits implementation.
+The repository is an Nx Minimal workspace managed with Bun. It uses Node.js 22, TypeScript Project References, and the `packages/*` workspace layout. The first functional slice implements the two packages below.
 
 ## Package and layer boundaries
 
@@ -23,11 +23,13 @@ The application owns the ports it needs. Infrastructure implements them and maps
 
 Treat target source files, JSON, configuration, package metadata, symlinks, and other paths as untrusted data.
 
-- Use the authorized root as the boundary for target repository reads. Check resolved paths, including symlinks and Windows junctions, before reading. Do not follow links outside that root.
+- Use the authorized root as the boundary for target repository reads. The current reader rejects symbolic links and Windows junctions encountered along paths it needs, including links inside the root.
 - Apply the boundary to filesystem operations made through the TypeScript host as well as direct analyzer reads. Treat configuration or resolution that needs blocked reads as a diagnostic and apply the completeness rules in the contract.
 - Parse source and supported configuration as data. Never execute target code or JavaScript configuration, load target plugins, run target commands, or install target dependencies.
 - Keep target files read-only. Do not send code to external services.
 
+Scan a stable checkout. The filesystem checks apply to paths observed during the scan. The CLI provides no operating-system sandbox for a concurrent process that replaces directories while the scan is running.
+
 ## Verification
 
-Use unit tests for graph and policy behavior, fixtures for import resolution and path containment, and subprocess tests for CLI output and exit codes. The [MVP analysis contract](adr/0001-mvp-analysis-contract.md) defines observable behavior. The [roadmap](ROADMAP.md) gives the order for making these checks executable.
+Nx infers build and typecheck from the package TypeScript configurations. Its test targets use Node's built-in runner against emitted JavaScript. The `boundaries` target checks source imports with a TypeScript AST and enforces the table above. The [MVP analysis contract](adr/0001-mvp-analysis-contract.md) describes the scanner's observable behavior.

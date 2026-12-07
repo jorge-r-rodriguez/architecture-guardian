@@ -16,8 +16,29 @@
         "typescript": "~6.0.3",
       },
     },
+    "packages/analyzer": {
+      "name": "@architecture-guardian/analyzer",
+      "version": "0.0.1",
+      "dependencies": {
+        "typescript": "6.0.3",
+      },
+    },
+    "packages/cli": {
+      "name": "@architecture-guardian/cli",
+      "version": "0.0.1",
+      "bin": {
+        "guardian": "./dist/bin.js",
+      },
+      "dependencies": {
+        "@architecture-guardian/analyzer": "workspace:*",
+      },
+    },
   },
   "packages": {
+    "@architecture-guardian/analyzer": ["@architecture-guardian/analyzer@workspace:packages/analyzer"],
+
+    "@architecture-guardian/cli": ["@architecture-guardian/cli@workspace:packages/cli"],
+
     "@babel/code-frame": ["@babel/code-frame@7.29.17", "", { "dependencies": { "@babel/helper-validator-identifier": "^7.29.17", "js-tokens": "^4.0.0", "picocolors": "^1.1.1" } }, "sha512-IdlVpcDeoDATtN2cfmnVk0A4XJKhu7SlpGuSaiOFdko09YC1MD07WokWUSEdw5R2o4o8VObX2LzViQW6VXnzkA=="],
 
     "@babel/compat-data": ["@babel/compat-data@7.29.17", "", {}, "sha512-pC/HCNB1loXYCLB9S7FDieWKJiXH8LJTUGFvVAm+7hWUKBjL07EcvVITNH9KlXdS/TTSbChZHZCYx/yag6LbRw=="],

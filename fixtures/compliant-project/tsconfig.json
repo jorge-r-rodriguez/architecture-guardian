@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "module": "NodeNext",
+    "paths": { "@domain/*": ["./src/domain/*"] }
+  },
+  "include": ["src/**/*.ts"]
+}
