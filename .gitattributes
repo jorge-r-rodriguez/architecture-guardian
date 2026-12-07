@@ -1,0 +1,2 @@
+# Use LF for detected text on every platform and preserve binary bytes.
+* text=auto eol=lf
